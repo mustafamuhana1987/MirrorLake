@@ -55,15 +55,7 @@ write('rv-sites','Stay with us',`<section class="section page-heading"><h1>Find 
 
 write('amenities','Amenities',fs.readFileSync('amenities-content.html','utf8'));
 
-let reservationContent = fs.readFileSync('reservation-content.html', 'utf8');
-if (process.env.RESEND_API_KEY && process.env.RESERVATION_FROM_EMAIL) {
-  reservationContent = reservationContent
-    .replace('id="reservation-inquiry"', 'id="reservation-inquiry" data-direct-submit="true"')
-    .replace('Complete this form to prepare an email to our reservations team. You’ll review and send it using your email app. This is an inquiry; dates and availability are confirmed by our team.', 'Send your inquiry to our reservations team using this form. Our team will confirm dates and availability.')
-    .replace('Prepare reservation email ↗', 'Send reservation inquiry')
-    .replace('Your email app will open with your answers filled in. Please press Send there to send your inquiry.', 'We’ll reply to the email address you provide.');
-}
-write('reservation-inquiry', 'Reservation inquiry', reservationContent);
+write('reservation-inquiry', 'Reservation inquiry', fs.readFileSync('reservation-content.html', 'utf8'));
 
 write("winter-offer","Winter group offer",fs.readFileSync("winter-offer-content.html","utf8"));
 

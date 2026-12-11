@@ -44,8 +44,9 @@ Source content and photos originated from https://mirrorlakeretreat.org/. Downlo
 
 ## Direct reservation inquiries
 
-To enable website submissions, set `RESEND_API_KEY` and `RESERVATION_FROM_EMAIL` in
-the Vercel project’s Production environment and redeploy. The sender address must
-use a verified Resend domain. The Vercel function emails all form fields to
+To enable website submissions, set `RESEND_API_KEY` and `RESERVATION_FROM_EMAIL`
+in the production function environment on the host serving the public domain
+and redeploy. The sender address must use a verified Resend domain.
+The submission function emails all form fields to
 Ashley Bolde and sets the guest’s address as Reply-To. Until both settings are
 present, the website keeps the email-app handoff available.

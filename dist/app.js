@@ -8,13 +8,26 @@ if(inquiry){
  arrival.min=today;departure.min=today;
  function dates(){departure.min=arrival.value||today;departure.setCustomValidity(departure.value&&arrival.value&&departure.value<arrival.value?'Departure must be on or after arrival.':'');}
  arrival.addEventListener('input',dates);departure.addEventListener('input',dates);
- if (inquiry.dataset.directSubmit === 'true') {
+ let directSubmit = false;
+ {
   const button = inquiry.querySelector('button[type="submit"]');
   const status = document.querySelector('#inquiry-status');
+  fetch('/api/reservation-inquiry', { cache: 'no-store' })
+   .then(response => response.ok ? response.json() : null)
+   .then(configuration => {
+    if (!configuration?.enabled) return;
+    directSubmit = true;
+    button.textContent = 'Send reservation inquiry';
+    inquiry.querySelector('.inquiry-note').textContent = 'We’ll reply to the email address you provide.';
+    document.querySelector('.inquiry-intro p:nth-of-type(2)').textContent =
+     'Send your inquiry to our reservations team using this form. Our team will confirm dates and availability.';
+   })
+   .catch(() => { /* The email draft remains available. */ });
   let submissionId;
   let previousValues;
 
   inquiry.addEventListener('submit', async event => {
+   if (!directSubmit) return;
    event.preventDefault();
    dates();
    if (button.disabled || !inquiry.reportValidity()) return;
@@ -48,8 +61,8 @@ if(inquiry){
     status.focus();
    }
   });
- } else {
- inquiry.addEventListener('submit',e=>{e.preventDefault();dates();if(!inquiry.reportValidity())return;
+ }
+ inquiry.addEventListener('submit',e=>{if(directSubmit)return;e.preventDefault();dates();if(!inquiry.reportValidity())return;
  const v=Object.fromEntries(new FormData(inquiry));
  const body=['Reservation inquiry','', 'Full name: '+v.firstName.trim()+' '+v.lastName.trim(),'Email: '+v.email.trim(),'Phone: '+v.phone.trim(),'Arrival: '+v.arrival,'Departure: '+v.departure,'Group size: '+v.groupSize,'','About our group:',v.message.trim()].join('\n');
  document.querySelector('#inquiry-preview').value=body;
@@ -58,7 +71,6 @@ if(inquiry){
  window.location.href=recipient.href+'?subject='+encodeURIComponent('Group reservation inquiry')+'&body='+encodeURIComponent(body);
  });
  document.querySelector('#copy-inquiry').addEventListener('click',async()=>{const preview=document.querySelector('#inquiry-preview');try{await navigator.clipboard.writeText(preview.value);document.querySelector('#inquiry-status').textContent='Inquiry copied. Paste it into an email to '+recipient.textContent+' and send.';}catch{preview.focus();preview.select();document.querySelector('#inquiry-status').textContent='Select and copy the prepared inquiry below, then paste it into your email.';}});
- }
 }
 
 const announcementSlides = document.querySelector('.announcement-slides');
