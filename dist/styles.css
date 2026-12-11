@@ -332,16 +332,25 @@
   place-items: center;
   min-width: 44px;
   min-height: 44px;
-  border: 1px solid #809276;
+  border: 1px solid #173e30;
   border-radius: 50%;
-  background: #f7f7ee;
-  color: #173e30;
+  background: #173e30;
+  color: #faf8ee;
   font: inherit;
-  font-size: 20px;
+  font-size: 22px;
   cursor: pointer;
 }
 .announcement-controls button:hover {
-  background: #e5ebd8;
+  background: #315b47;
+}
+.announcement-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 .announcement-slides:focus-visible,
 .announcement-controls button:focus-visible {
