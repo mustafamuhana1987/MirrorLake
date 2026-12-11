@@ -17,3 +17,48 @@ if(inquiry){
  });
  document.querySelector('#copy-inquiry').addEventListener('click',async()=>{const preview=document.querySelector('#inquiry-preview');try{await navigator.clipboard.writeText(preview.value);document.querySelector('#inquiry-status').textContent='Inquiry copied. Paste it into an email to reservations@mirrorlakeretreat.org and send.';}catch{preview.focus();preview.select();document.querySelector('#inquiry-status').textContent='Select and copy the prepared inquiry below, then paste it into your email.';}});
 }
+
+const announcementSlides = document.querySelector('.announcement-slides');
+if (announcementSlides) {
+  const controls = announcementSlides.nextElementSibling;
+  const status = controls.querySelector('[role="status"]');
+  const slides = [...announcementSlides.children];
+  const slideCount = slides.length;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  function visibleSlide() {
+    const index = Math.round(announcementSlides.scrollLeft / announcementSlides.clientWidth);
+    return Math.max(0, Math.min(index, slideCount - 1));
+  }
+
+  function updateAnnouncement() {
+    const active = visibleSlide();
+    slides.forEach((slide, index) => {
+      slide.toggleAttribute('inert', index !== active);
+    });
+    const label = (active + 1) + ' of ' + slideCount;
+    if (status.textContent !== label) status.textContent = label;
+  }
+
+  function moveAnnouncement(step) {
+    const next = (visibleSlide() + step + slideCount) % slideCount;
+    announcementSlides.scrollTo({
+      left: next * announcementSlides.clientWidth,
+      behavior: reducedMotion.matches ? 'instant' : 'smooth',
+    });
+  }
+
+  controls.hidden = false;
+  updateAnnouncement();
+  controls.addEventListener('click', event => {
+    const button = event.target.closest('[data-announcement-step]');
+    if (button) moveAnnouncement(Number(button.dataset.announcementStep));
+  });
+  announcementSlides.addEventListener('keydown', event => {
+    const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+    if (!step) return;
+    event.preventDefault();
+    moveAnnouncement(step);
+  });
+  announcementSlides.addEventListener('scroll', updateAnnouncement, { passive: true });
+}
