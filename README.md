@@ -41,3 +41,11 @@ Before launch, confirm operating hours, policies, meal plans, activity availabil
 Run node check.cjs to verify local links, assets, and page headings. Representative phone and tablet browser layouts were checked during development; these were viewport checks rather than physical-device tests.
 
 Source content and photos originated from https://mirrorlakeretreat.org/. Downloaded WordPress archives and one-time migration scripts are excluded from version control. Publishing and domain configuration are separate from updating this repository.
+
+## Direct reservation inquiries
+
+To enable website submissions, set `RESEND_API_KEY` and `RESERVATION_FROM_EMAIL` in
+the Vercel project’s Production environment and redeploy. The sender address must
+use a verified Resend domain. The Vercel function emails all form fields to
+Ashley Bolde and sets the guest’s address as Reply-To. Until both settings are
+present, the website keeps the email-app handoff available.
